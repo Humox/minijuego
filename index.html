@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💝 Un Viaje Especial Para Ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        .bg-stage-0 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .bg-stage-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .bg-stage-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .bg-stage-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .bg-stage-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .bg-stage-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .bg-final { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%); }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .stage-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .stage-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .stage-dot.completed {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.2);
+        }
+
+        .stage-dot.current {
+            background: #ffd700;
+            animation: pulse 1s ease infinite;
+            transform: scale(1.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+        }
+
+        /* Mensaje desbloqueado */
+        .unlocked-message {
+            background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #ff6b9d;
+            animation: messageReveal 1s ease;
+        }
+
+        @keyframes messageReveal {
+            from { 
+                opacity: 0; 
+                transform: scale(0.8);
+                filter: blur(10px);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .unlocked-message p {
+            color: #764ba2;
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        /* STAGE 1: Estrellas */
+        .stars-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .star {
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: grayscale(100%) brightness(0.5);
+            user-select: none;
+        }
+
+        .star:hover {
+            transform: scale(1.2) rotate(20deg);
+        }
+
+        .star.found {
+            filter: none;
+            animation: starFound 0.6s ease;
+        }
+
+        @keyframes starFound {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.5) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        /* STAGE 2: Rompecabezas de corazón */
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 280px;
+            margin: 30px auto;
+        }
+
+        .puzzle-piece {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+        }
+
+        .puzzle-piece.correct {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            animation: correctPiece 0.5s ease;
+        }
+
+        @keyframes correctPiece {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* STAGE 3: Globos */
+        .balloons-area {
+            height: 300px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 100%);
+        }
+
+        .balloon {
+            position: absolute;
+            font-size: 3em;
+            cursor: pointer;
+            animation: floatBalloon 3s ease-in-out infinite;
+            transition: transform 0.2s ease;
+        }
+
+        .balloon:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes floatBalloon {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .balloon.popped {
+            animation: pop 0.3s ease forwards;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* STAGE 4: Cofre del tesoro */
+        .chest-container {
+            margin: 30px 0;
+        }
+
+        .chest {
+            font-size: 6em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .chest:hover {
+            transform: scale(1.1);
+        }
+
+        .chest.opening {
+            animation: shakeChest 0.5s ease;
+        }
+
+        @keyframes shakeChest {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .combo-display {
+            font-size: 2em;
+            letter-spacing: 15px;
+            margin: 20px 0;
+            color: #764ba2;
+        }
+
+        .combo-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            margin: 5px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .combo-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* STAGE 5: Jardín de flores */
+        .garden {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .flower-spot {
+            aspect-ratio: 1;
+            background: #8B4513;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .flower-spot:hover {
+            transform: scale(1.1);
+        }
+
+        .flower-spot.grown {
+            background: #90EE90;
+            animation: bloom 0.8s ease;
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0.5) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        /* FINAL */
+        .final-container {
+            padding: 20px;
+        }
+
+        .big-heart {
+            font-size: 5em;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+
+        .final-title {
+            font-size: 2em;
+            color: #ff6b9d;
+            margin: 20px 0;
+        }
+
+        .messages-collection {
+            text-align: left;
+            margin: 30px 0;
+        }
+
+        .collected-message {
+            background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .collected-message .msg-number {
+            font-size: 0.9em;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .collected-message p {
+            color: #764ba2;
+            font-size: 1.05em;
+            line-height: 1.5;
+        }
+
+        .signature {
+            font-style: italic;
+            color: #ff6b9d;
+            font-size: 1.2em;
+            margin-top: 30px;
+        }
+
+        /* Partículas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            animation: fall 4s linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Progress general */
+        .overall-progress {
+            margin-bottom: 20px;
+        }
+
+        .progress-text {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-outer {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .hint {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .counter-display {
+            font-size: 1.2em;
+            color: #667eea;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body class="bg-stage-0">
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="game-card">
+            <!-- Indicador de etapas -->
+            <div class="stage-indicator">
+                <div class="stage-dot" id="dot0"></div>
+                <div class="stage-dot" id="dot1"></div>
+                <div class="stage-dot" id="dot2"></div>
+                <div class="stage-dot" id="dot3"></div>
+                <div class="stage-dot" id="dot4"></div>
+                <div class="stage-dot" id="dot5"></div>
+            </div>
+
+            <!-- INTRO -->
+            <div class="stage active" id="stage0">
+                <h1>✨ Hola, Persona Especial ✨</h1>
+                <p class="subtitle">Alguien preparó algo muy especial para ti...</p>
+                <div style="font-size: 4em; margin: 30px 0;">🎁</div>
+                <p style="color: #666; margin-bottom: 30px;">
+                    Este es un pequeño viaje con 5 desafíos.<br>
+                    Cada uno desbloqueará un mensaje especial.
+                </p>
+                <button class="btn btn-primary" onclick="startGame()">
+                    💫 Comenzar el Viaje
+                </button>
+            </div>
+
+            <!-- STAGE 1: Estrellas -->
+            <div class="stage" id="stage1">
+                <h2>⭐ Etapa 1: Encuentra las Estrellas</h2>
+                <p class="subtitle">Toca las 10 estrellas escondidas</p>
+                <div class="counter-display">Estrellas: <span id="starsCount">0</span>/10</div>
+                <div class="stars-container" id="starsContainer"></div>
+                <p class="hint">💡 Todas están esperando brillar para ti</p>
+            </div>
+
+            <!-- Mensaje 1 -->
+            <div class="stage" id="message1">
+                <h2>🌟 ¡Mensaje Desbloqueado!</h2>
+                <div class="unlocked-message">
+                    <p>
+                        <!-- MENSAJE 1 - PERSONALIZA AQUÍ -->
+                        Hay personas que llegan y simplemente hacen que todo se sienta diferente. 
+                        Tú eres una de esas personas. Gracias por aparecer. ⭐
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="nextStage(2)">
+                    Continuar →
+                </button>
+            </div>
+
+            <!-- STAGE 2: Puzzle -->
+            <div class="stage" id="stage2">
+                <h2>💜 Etapa 2: Arma el Corazón</h2>
+                <p class="subtitle">Toca las piezas en el orden correcto (1-9)</p>
+                <div class="counter-display">Piezas: <span id="puzzleCount">0</span>/9</div>
+                <div class="puzzle-container" id="puzzleContainer"></div>
+                <p class="hint">💡 Empieza por el 1 y sigue en orden</p>
+            </div>
+
+            <!-- Mensaje 2 -->
+            <div class="stage" id="message2">
+                <h2>💜 ¡Mensaje Desbloqueado!</h2>
+                <div class="unlocked-message">
+                    <p>
+                        <!-- MENSAJE 2 - PERSONALIZA AQUÍ -->
+                        Aunque llevamos poco tiempo conociéndonos, 
+                        cada conversación contigo se siente especial. 
+                        Me gusta descubrir quién eres. 💜
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="nextStage(3)">
+                    Continuar →
+                </button>
+            </div>
+
+            <!-- STAGE 3: Globos -->
+            <div class="stage" id="stage3">
+                <h2>🎈 Etapa 3: Explota los Globos</h2>
+                <p class="subtitle">¡Revienta todos los globos de colores!</p>
+                <div class="counter-display">Globos: <span id="balloonsCount">0</span>/12</div>
+                <div class="balloons-area" id="balloonsArea"></div>
+            </div>
+
+            <!-- Mensaje 3 -->
+            <div class="stage" id="message3">
+                <h2>🎈 ¡Mensaje Desbloqueado!</h2>
+                <div class="unlocked-message">
+                    <p>
+                        <!-- MENSAJE 3 - PERSONALIZA AQUÍ -->
+                        Me gusta cómo me haces reír y lo fácil que es hablar contigo. 
+                        Ojalá sigamos sumando buenos momentos juntos. 🎉
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="nextStage(4)">
+                    Continuar →
+                </button>
+            </div>
+
+            <!-- STAGE 4: Cofre -->
+            <div class="stage" id="stage4">
+                <h2>🔐 Etapa 4: Abre el Cofre</h2>
+                <p class="subtitle">Ingresa la combinación secreta</p>
+                <div class="chest-container">
+                    <div class="chest" id="chest">🎁</div>
+                </div>
+                <div class="combo-display" id="comboDisplay">_ _ _ _</div>
+                <div class="combo-buttons">
+                    <button class="combo-btn" onclick="addCombo('💖')">💖</button>
+                    <button class="combo-btn" onclick="addCombo('⭐')">⭐</button>
+                    <button class="combo-btn" onclick="addCombo('🌙')">🌙</button>
+                    <button class="combo-btn" onclick="addCombo('🌸')">🌸</button>
+                </div>
+                <p class="hint">💡 Pista: El amor es la clave (💖💖💖💖)</p>
+                <button class="btn btn-secondary" onclick="resetCombo()" style="margin-top: 15px;">
+                    🔄 Reiniciar
+                </button>
+            </div>
+
+            <!-- Mensaje 4 -->
+            <div class="stage" id="message4">
+                <h2>🎁 ¡Mensaje Desbloqueado!</h2>
+                <div class="unlocked-message">
+                    <p>
+                        <!-- MENSAJE 4 - PERSONALIZA AQUÍ -->
+                        No sé qué nos depare el futuro, pero me alegra que estés en mi presente. 
+                        Eres de esas personas que vale la pena conocer. 💎
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="nextStage(5)">
+                    Continuar →
+                </button>
+            </div>
+
+            <!-- STAGE 5: Jardín -->
+            <div class="stage" id="stage5">
+                <h2>🌷 Etapa 5: Cultiva el Jardín</h2>
+                <p class="subtitle">Toca cada espacio para hacer crecer flores</p>
+                <div class="counter-display">Flores: <span id="flowersCount">0</span>/8</div>
+                <div class="garden" id="garden"></div>
+                <p class="hint">💡 Con cada toque, el amor florece</p>
+            </div>
+
+            <!-- Mensaje 5 -->
+            <div class="stage" id="message5">
+                <h2>🌸 ¡Mensaje Desbloqueado!</h2>
+                <div class="unlocked-message">
+                    <p>
+                        <!-- MENSAJE 5 - PERSONALIZA AQUÍ -->
+                        Las mejores cosas empiezan poco a poco, como un jardín que recién florece. 
+                        Espero que esto que estamos construyendo siga creciendo bonito. 🌺
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="showFinal()">
+                    Ver Mensaje Final 💝
+                </button>
+            </div>
+
+            <!-- FINAL -->
+            <div class="stage" id="stageFinal">
+                <div class="final-container">
+                    <div class="big-heart">💖</div>
+                    <h1 class="final-title">¡Completaste el Viaje!</h1>
+                    
+                    <p style="color: #666; margin-bottom: 30px;">
+                        Aquí están todos los mensajes que desbloqueaste:
+                    </p>
+
+                    <div class="messages-collection">
+                        <div class="collected-message">
+                            <div class="msg-number">⭐ Mensaje 1</div>
+                            <p>Hay personas que llegan y simplemente hacen que todo se sienta diferente. Tú eres una de esas personas.</p>
+                        </div>
+                        <div class="collected-message">
+                            <div class="msg-number">💜 Mensaje 2</div>
+                            <p>Aunque llevamos poco tiempo, cada conversación contigo se siente especial. Me gusta descubrir quién eres.</p>
+                        </div>
+                        <div class="collected-message">
+                            <div class="msg-number">🎈 Mensaje 3</div>
+                            <p>Me gusta cómo me haces reír y lo fácil que es hablar contigo. Ojalá sigamos sumando buenos momentos.</p>
+                        </div>
+                        <div class="collected-message">
+                            <div class="msg-number">🎁 Mensaje 4</div>
+                            <p>No sé qué nos depare el futuro, pero me alegra que estés en mi presente.</p>
+                        </div>
+                        <div class="collected-message">
+                            <div class="msg-number">🌸 Mensaje 5</div>
+                            <p>Las mejores cosas empiezan poco a poco. Espero que esto que estamos construyendo siga creciendo bonito.</p>
+                        </div>
+                    </div>
+
+                    <div class="unlocked-message" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);">
+                        <p style="font-size: 1.3em;">
+                            <!-- MENSAJE FINAL - PERSONALIZA AQUÍ -->
+                            Y el mensaje más importante de todos...<br><br>
+                            <strong>Me gustas mucho 😊</strong><br><br>
+                            Quería que lo supieras. Gracias por tomarte el tiempo de jugar esto.
+                            Significa mucho para mí.
+                        </p>
+                    </div>
+
+                    <p class="signature">
+                        Con todo mi cariño,<br>
+                        <!-- PON TU NOMBRE AQUÍ -->
+                        Alguien que te quiere mucho 💝
+                    </p>
+
+                    <button class="btn btn-primary" onclick="restartAll()" style="margin-top: 30px;">
+                        🔄 Jugar de Nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 0;
+        let starsFound = 0;
+        let puzzleNext = 1;
+        let balloonsPopped = 0;
+        let combo = [];
+        let flowersGrown = 0;
+
+        const secretCombo = ['💖', '💖', '💖', '💖'];
+        const flowers = ['🌷', '🌸', '🌺', '🌻', '🌹', '💐', '🌺', '🌺'];
+        const balloonEmojis = ['🎈', '🟡', '🔵', '🟢', '🟣', '🔴'];
+
+        function updateDots() {
+            for (let i = 0; i <= 5; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                dot.classList.remove('completed', 'current');
+                if (i < currentStage) {
+                    dot.classList.add('completed');
+                } else if (i === currentStage) {
+                    dot.classList.add('current');
+                }
+            }
+        }
+
+        function showStage(stageId) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById(stageId).classList.add('active');
+        }
+
+        function startGame() {
+            currentStage = 1;
+            updateDots();
+            document.body.className = 'bg-stage-1';
+            showStage('stage1');
+            initStars();
+        }
+
+        function nextStage(stage) {
+            currentStage = stage;
+            updateDots();
+            document.body.className = `bg-stage-${stage}`;
+            showStage(`stage${stage}`);
+            
+            if (stage === 2) initPuzzle();
+            if (stage === 3) initBalloons();
+            if (stage === 5) initGarden();
+        }
+
+        function showMessage(num) {
+            showStage(`message${num}`);
+            createParticles();
+        }
+
+        // STAGE 1: Estrellas
+        function initStars() {
+            const container = document.getElementById('starsContainer');
+            container.innerHTML = '';
+            starsFound = 0;
+            document.getElementById('starsCount').textContent = '0';
+
+            const starTypes = ['⭐', '🌟', '✨', '💫', '⭐', '🌟', '✨', '💫', '⭐', '🌟'];
+            
+            for (let i = 0; i < 10; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                star.textContent = starTypes[i];
+                star.onclick = () => findStar(star);
+                container.appendChild(star);
+            }
+        }
+
+        function findStar(star) {
+            if (star.classList.contains('found')) return;
+            star.classList.add('found');
+            starsFound++;
+            document.getElementById('starsCount').textContent = starsFound;
+            
+            if (starsFound === 10) {
+                setTimeout(() => showMessage(1), 800);
+            }
+        }
+
+        // STAGE 2: Puzzle
+        function initPuzzle() {
+            const container = document.getElementById('puzzleContainer');
+            container.innerHTML = '';
+            puzzleNext = 1;
+            document.getElementById('puzzleCount').textContent = '0';
+
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            const shuffled = numbers.sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(num => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.textContent = num;
+                piece.dataset.num = num;
+                piece.onclick = () => clickPuzzle(piece, num);
+                container.appendChild(piece);
+            });
+        }
+
+        function clickPuzzle(piece, num) {
+            if (num === puzzleNext) {
+                piece.classList.add('correct');
+                piece.textContent = '💜';
+                puzzleNext++;
+                document.getElementById('puzzleCount').textContent = puzzleNext - 1;
+                
+                if (puzzleNext > 9) {
+                    setTimeout(() => showMessage(2), 800);
+                }
+            } else {
+                piece.style.animation = 'none';
+                piece.offsetHeight;
+                piece.style.animation = 'shakeChest 0.3s ease';
+            }
+        }
+
+        // STAGE 3: Globos
+        function initBalloons() {
+            const area = document.getElementById('balloonsArea');
+            area.innerHTML = '';
+            balloonsPopped = 0;
+            document.getElementById('balloonsCount').textContent = '0';
+
+            for (let i = 0; i < 12; i++) {
+                const balloon = document.createElement('span');
+                balloon.className = 'balloon';
+                balloon.textContent = '🎈';
+                balloon.style.left = `${10 + Math.random() * 75}%`;
+                balloon.style.top = `${10 + Math.random() * 70}%`;
+                balloon.style.animationDelay = `${Math.random() * 2}s`;
+                balloon.onclick = () => popBalloon(balloon);
+                area.appendChild(balloon);
+            }
+        }
+
+        function popBalloon(balloon) {
+            if (balloon.classList.contains('popped')) return;
+            balloon.classList.add('popped');
+            balloonsPopped++;
+            document.getElementById('balloonsCount').textContent = balloonsPopped;
+
+            setTimeout(() => balloon.remove(), 300);
+
+            if (balloonsPopped === 12) {
+                setTimeout(() => showMessage(3), 500);
+            }
+        }
+
+        // STAGE 4: Cofre
+        function addCombo(emoji) {
+            if (combo.length >= 4) return;
+            combo.push(emoji);
+            updateComboDisplay();
+            
+            if (combo.length === 4) {
+                checkCombo();
+            }
+        }
+
+        function updateComboDisplay() {
+            const display = document.getElementById('comboDisplay');
+            let text = combo.join(' ');
+            for (let i = combo.length; i < 4; i++) {
+                text += ' _';
+            }
+            display.textContent = text;
+        }
+
+        function checkCombo() {
+            const chest = document.getElementById('chest');
+            if (JSON.stringify(combo) === JSON.stringify(secretCombo)) {
+                chest.classList.add('opening');
+                chest.textContent = '✨';
+                setTimeout(() => showMessage(4), 1000);
+            } else {
+                chest.classList.add('opening');
+                setTimeout(() => {
+                    chest.classList.remove('opening');
+                    resetCombo();
+                }, 500);
+            }
+        }
+
+        function resetCombo() {
+            combo = [];
+            updateComboDisplay();
+        }
+
+        // STAGE 5: Jardín
+        function initGarden() {
+            const garden = document.getElementById('garden');
+            garden.innerHTML = '';
+            flowersGrown = 0;
+            document.getElementById('flowersCount').textContent = '0';
+
+            const shuffledFlowers = [...flowers].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < 8; i++) {
+                const spot = document.createElement('div');
+                spot.className = 'flower-spot';
+                spot.textContent = '🌱';
+                spot.dataset.flower = shuffledFlowers[i];
+                spot.onclick = () => growFlower(spot);
+                garden.appendChild(spot);
+            }
+        }
+
+        function growFlower(spot) {
+            if (spot.classList.contains('grown')) return;
+            spot.classList.add('grown');
+            spot.textContent = spot.dataset.flower;
+            flowersGrown++;
+            document.getElementById('flowersCount').textContent = flowersGrown;
+
+            if (flowersGrown === 8) {
+                setTimeout(() => showMessage(5), 800);
+            }
+        }
+
+        // Final
+        function showFinal() {
+            document.body.className = 'bg-final';
+            showStage('stageFinal');
+            createParticles(50);
+            
+            // Actualizar dots
+            for (let i = 0; i <= 5; i++) {
+                document.getElementById(`dot${i}`).classList.add('completed');
+                document.getElementById(`dot${i}`).classList.remove('current');
+            }
+        }
+
+        function restartAll() {
+            currentStage = 0;
+            starsFound = 0;
+            puzzleNext = 1;
+            balloonsPopped = 0;
+            combo = [];
+            flowersGrown = 0;
+            
+            document.body.className = 'bg-stage-0';
+            updateDots();
+            showStage('stage0');
+        }
+
+        // Partículas de celebración
+        function createParticles(count = 30) {
+            const container = document.getElementById('particles');
+            const emojis = ['💖', '✨', '🌟', '💫', '💕', '🎉', '🌸', '⭐'];
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('span');
+                    particle.className = 'particle';
+                    particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.fontSize = `${1 + Math.random() * 2}em`;
+                    particle.style.animationDuration = `${2 + Math.random() * 3}s`;
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+        // Inicializar
+        updateDots();
+    </script>
+</body>
+</html>
